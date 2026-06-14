@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O'zbek NLP Tizimi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Onest:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ── BACKGROUND GRID ── -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="layout">
+
+    <!-- ═══════════════════════════════════════
+         HEADER
+    ═══════════════════════════════════════ -->
+    <header class="header">
+      <div class="header-badge">v2.0.0</div>
+      <h1 class="header-title">
+        <span class="title-icon">⬡</span>
+        O'zbek NLP Tizimi
+      </h1>
+      <p class="header-sub">
+        Normalizatsiya · Tokenizatsiya · Stop-so'zlar · Stemming · Imlo tekshiruvi
+      </p>
+      <div class="header-stats" id="headerStats">
+        <span class="stat-chip" id="statDict">— lug'at</span>
+        <span class="stat-chip" id="statStop">— stopword</span>
+        <span class="stat-chip status-dot-green">API: Faol</span>
+      </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════
+         MAIN PANEL
+    ═══════════════════════════════════════ -->
+    <main class="main-grid">
+
+      <!-- INPUT CARD -->
+      <section class="card input-card">
+        <div class="card-label">
+          <span class="label-dot dot-blue"></span>
+          MATN KIRITING
+        </div>
+
+        <textarea
+          id="inputText"
+          class="textarea"
+          placeholder="Misol: Salomm!!! Men va universitetda o'qiymann. Bu juda qiziqarrli dasturr ekan..."
+          spellcheck="false"
+        ></textarea>
+
+        <div class="input-meta">
+          <span id="charCount" class="char-count">0 belgi</span>
+          <button class="btn-clear" id="clearBtn" title="Tozalash">✕ Tozalash</button>
+        </div>
+
+        <!-- SAMPLE TEXTS -->
+        <div class="samples-row">
+          <span class="samples-label">Namunalar:</span>
+          <button class="sample-btn" data-text="Salomm!!! Men va universitetda o'qiymann.">Misol 1</button>
+          <button class="sample-btn" data-text="Bu juda qiziqarrli kitoblarni o'qib chiqtim. Bilim olish uchun harakat qilamiz.">Misol 2</button>
+          <button class="sample-btn" data-text="O'zbekiston mustaqil va rivojlanayotgan mamlakat. Poytaxti Toshkent shahri.">Misol 3</button>
+        </div>
+
+        <button class="btn-process" id="processBtn" onclick="processText()">
+          <span class="btn-icon">▶</span>
+          Qayta Ishlash
+          <span class="btn-shortcut">Enter</span>
+        </button>
+      </section>
+
+      <!-- PIPELINE VISUALIZATION -->
+      <section class="card pipeline-card">
+        <div class="card-label">
+          <span class="label-dot dot-purple"></span>
+          NLP KONVEYER
+        </div>
+
+        <div class="pipeline-steps" id="pipelineSteps">
+          <div class="pipe-step" id="step-normalize" data-step="normalize">
+            <div class="pipe-step-header">
+              <span class="pipe-num">01</span>
+              <span class="pipe-name">Normalizatsiya</span>
+              <span class="pipe-status idle">—</span>
+            </div>
+            <div class="pipe-content" id="content-normalize"></div>
+          </div>
+
+          <div class="pipe-arrow">↓</div>
+
+          <div class="pipe-step" id="step-tokenize" data-step="tokenize">
+            <div class="pipe-step-header">
+              <span class="pipe-num">02</span>
+              <span class="pipe-name">Tokenizatsiya</span>
+              <span class="pipe-status idle">—</span>
+            </div>
+            <div class="pipe-content" id="content-tokenize"></div>
+          </div>
+
+          <div class="pipe-arrow">↓</div>
+
+          <div class="pipe-step" id="step-filter" data-step="filter">
+            <div class="pipe-step-header">
+              <span class="pipe-num">03</span>
+              <span class="pipe-name">Stop-so'zlar</span>
+              <span class="pipe-status idle">—</span>
+            </div>
+            <div class="pipe-content" id="content-filter"></div>
+          </div>
+
+          <div class="pipe-arrow">↓</div>
+
+          <div class="pipe-step" id="step-stem" data-step="stem">
+            <div class="pipe-step-header">
+              <span class="pipe-num">04</span>
+              <span class="pipe-name">Stemming</span>
+              <span class="pipe-status idle">—</span>
+            </div>
+            <div class="pipe-content" id="content-stem"></div>
+          </div>
+
+          <div class="pipe-arrow">↓</div>
+
+          <div class="pipe-step" id="step-spell" data-step="spell">
+            <div class="pipe-step-header">
+              <span class="pipe-num">05</span>
+              <span class="pipe-name">Imlo Tekshiruvi</span>
+              <span class="pipe-status idle">—</span>
+            </div>
+            <div class="pipe-content" id="content-spell"></div>
+          </div>
+        </div>
+
+        <!-- METRICS BAR -->
+        <div class="metrics-bar" id="metricsBar" style="display:none">
+          <div class="metric-item">
+            <span class="metric-val" id="mTokens">0</span>
+            <span class="metric-lbl">Token</span>
+          </div>
+          <div class="metric-sep">|</div>
+          <div class="metric-item">
+            <span class="metric-val" id="mFinal">0</span>
+            <span class="metric-lbl">Natija</span>
+          </div>
+          <div class="metric-sep">|</div>
+          <div class="metric-item">
+            <span class="metric-val" id="mTime">0ms</span>
+            <span class="metric-lbl">Vaqt</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════
+         FINAL RESULT
+    ═══════════════════════════════════════ -->
+    <section class="result-section" id="resultSection" style="display:none">
+      <div class="card-label">
+        <span class="label-dot dot-green"></span>
+        YAKUNIY NATIJA
+      </div>
+      <div class="result-tokens" id="resultTokens"></div>
+    </section>
+
+    <!-- ERROR TOAST -->
+    <div class="toast error-toast" id="errorToast"></div>
+
+    <!-- ═══════════════════════════════════════
+         FOOTER
+    ═══════════════════════════════════════ -->
+    <footer class="footer">
+      O'zbek NLP Tizimi v2.0.0 &nbsp;·&nbsp;
+      <a href="/docs" target="_blank">API Docs</a> &nbsp;·&nbsp;
+      <a href="/redoc" target="_blank">ReDoc</a>
+    </footer>
+
+  </div><!-- /.layout -->
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
